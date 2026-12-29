@@ -1,2 +1,110 @@
-# SoopTTS
-SoopTTS Exact · Ukrainian speech synthesis rebuilt from FireRedTTS3-Base. Live and Batch matched all 64 test utterances bit for bit on an RTX 3090.
+# SoopTTS Exact
+
+**Half the size. Faster synthesis. Same bits.**
+
+**Vasyl Sup** ([@soopve](https://github.com/soopve)) · [Українською](README.uk.md) · [Measurements](benchmarks/README.md) · [Attribution](THIRD_PARTY.md)
+
+**SoopTTS Exact is a faster, smaller build of [FireRedTTS3-Base](https://github.com/FireRedTeam/FireRedTTS3) for Ukrainian speech synthesis.** Vasyl Sup rebuilt the inference model for the NVIDIA GeForce RTX 3090 from FireRedTeam’s original weights without retraining.
+
+The synthesis files take **5.67 GiB** (50.54% less than Base). The full bundle adds **1.12 GiB** for voice encoding and takes **6.79 GiB** (40.74% less than Base). Live and Batch share one copy.
+
+## Quick start
+
+**Tetiana and Mykyta are ready to use.** The [example profiles](examples/profiles/) include encoded features and transcripts from [Yehor/opentts-uk](https://huggingface.co/datasets/Yehor/opentts-uk). The original WAV recordings are excluded. You only need to supply text.
+
+Use Linux x86-64, an **NVIDIA GeForce RTX 3090** (24 GiB), a driver compatible with CUDA 13.0, Python 3.12, Git, a C compiler, `nvidia-smi` and `flock`. Allow about 50 GiB of free disk space for setup from source. If Python development headers are missing, the launcher tries to unpack them locally using APT. The optimized loader checks for at least 7 GiB of free VRAM.
+
+[Download the source ZIP](https://github.com/soopve/SoopTTS/archive/refs/heads/main.zip), extract it, open a terminal in the project folder and run
+
+```bash
+bash run.sh
+```
+
+Enter the Ukrainian text when prompted. The defaults are **Tetiana** and **Live**. You can also pass everything on the command line.
+
+```bash
+bash run.sh --voice tetiana --text 'Вітаю! Сьогодні гарний день.'
+bash run.sh --voice mykyta --text 'Добрий вечір! Як минув день?'
+bash run.sh --mode batch --voice mykyta --input examples/uk.txt
+```
+
+On the first run, the launcher creates `.venv/`, installs dependencies and prepares the model. Before synthesis it checks six reference signals in each mode. Successful verification is cached. Run `bash run.sh --verify` to repeat the checks. The terminal prints the paths to the **24 kHz WAVs** under `runs/`. The manifest also contains your input text.
+
+## Model installation
+
+Choose one path before the first run. Both use the pinned [FireRedTTS3 source](THIRD_PARTY.md) and the two included profiles. The source release excludes model weights.
+
+1. **Build from Base (default).** With no mirror configured, `bash run.sh` downloads and verifies eight [FireRedTeam Base files](https://huggingface.co/FireRedTeam/FireRedTTS3) totaling **12.3 GB** (11.46 GiB), then builds the compact synthesis files locally. Keep the original RedAE and CAM++ files to add voices later. Run `bash run.sh --setup-only` to prepare everything without generating speech.
+2. **Install a prepared bundle.** If you already have access to a matching 6.79 GiB bundle, use a local directory or a Hugging Face model repository. Replace the example path or repository ID below. The local directory takes priority. The launcher verifies sizes and SHA-256 hashes against [the manifest](tools/assets.json).
+
+```bash
+SOOPTTS_BUNDLE_DIR=/path/to/bundle bash run.sh --setup-only
+# Or use a compatible mirror
+SOOPTTS_REPO=owner/repository bash run.sh --setup-only
+```
+
+There is no default mirror. These settings select the model files on first setup. They do not replace an existing installation. Dependencies and upstream code still require network access on a fresh checkout. Model sizes exclude original downloads retained for a local build, temporary files, caches and the Python environment.
+
+## Choose a mode
+
+| Mode | Best for | How it works |
+|---|---|---|
+| **Live** | A single response | Returns one complete utterance at a time. It does not stream partial audio. |
+| **Batch** | A queue of independent utterances | Processes up to six lines concurrently and preserves their order. |
+
+Each nonempty line in a UTF-8 input file is one utterance. The 160 ms steps within each utterance remain sequential. Batch requires the stop signal after at most 399 generated steps (63.84 s) per line. Split long passages into short sentences.
+
+## Add a voice after setup
+
+Follow [FireRedTeam’s guidance](https://github.com/FireRedTeam/FireRedTTS3#usage-disclaimer) on zero-shot voice cloning **solely for academic research**. Use an authorized mono WAV (0.3–30 seconds) and a UTF-8 file containing exactly what was said. About six seconds of clear speech is a useful starting point. Pick a new ID such as `reader`.
+
+```bash
+bash run.sh --add-voice --name reader --audio /path/reader.wav --transcript /path/reader.txt
+bash run.sh --voice reader --text 'Добрий вечір!'
+bash run.sh --mode batch --voice reader --input examples/uk.txt
+```
+
+A temporary worker keeps RedAE transformer weights in host RAM, transfers one layer at a time to the GPU and computes the speaker embedding with CAM++. It saves the profile, exits and releases its VRAM. Subsequent synthesis uses the profile directly. Repeating the command with the same ID, recording and transcript reuses it. Use a new ID for different inputs. Keep personal recordings, profiles, transcripts and output files private.
+
+On the six-second references the worker used up to **478 MiB** of sampled process VRAM, including a peak of **132 MiB** in PyTorch allocations. Allow extra memory if the synthesizer is resident. Longer inputs may need more. CPU-only encoding failed bitwise verification and is excluded from Exact.
+
+## Results on one RTX 3090
+
+Six utterances, two prepared voices, **38.24 s** of audio per pass. Mean of two warm passes.
+
+| Metric | FireRedTTS3-Base · SDPA | Live | Batch |
+|---|---:|---:|---:|
+| Synthesis assets on disk | 11.46 GiB | 5.67 GiB | 5.67 GiB |
+| Peak allocated by PyTorch during synthesis | 14.12 GiB | 4.63 GiB | 4.91 GiB |
+| Highest sampled process VRAM | 14.71 GiB | 5.48 GiB | 6.62 GiB |
+| Generation time | 29.167 s | 5.194 s | 3.770 s |
+| Audio seconds per wall second | 1.31× | 7.36× | 10.14× |
+| Speedup over Base | 1.00× | **5.62×** | **7.74×** |
+
+Peak sampled process VRAM fell by **62.77% in Live** and **55.01% in Batch**. Batch measures total throughput across six jobs. Loading, warm-up and WAV export fall outside the timer. The [method and raw values](benchmarks/README.md) explain how to compare these results.
+
+**Exact** refers to the comparison with full Base using PyTorch SDPA and identical inputs and seeds. Both modes matched all 64 test utterances byte for byte in FP32 and exported PCM16 WAV. This checks reproducibility on the tested stack. Speaker similarity and other hardware require separate evaluation.
+
+## Reuse a loaded instance in Python
+
+Use the project environment after setup. The Python IDs for Tetiana and Mykyta are `voice_a` and `voice_b`. Additional voices use the IDs you chose.
+
+```python
+import sooptts
+
+model = sooptts.load("batch")  # sooptts.load() selects Live
+outputs = model.speak_many([
+    ("voice_a", "Добрий день!", 1234),
+    ("voice_b", "Радий вас чути.", 1234),
+])
+for waveform, sample_rate in outputs:
+    print(waveform.shape, sample_rate)
+```
+
+Each result is a CUDA FP32 waveform and its sample rate. Use the instance from the same thread and CUDA stream that created it. Recreate the instance after an inference error. For long queues, consume results in small groups to bound GPU memory.
+
+## Credits and license
+
+[Apache License 2.0](LICENSE) · [NOTICE](NOTICE) · [Third-party sources and voice use](THIRD_PARTY.md) · [Cite this software](CITATION.cff)
+
+Please credit **FireRedTeam** for FireRedTTS3 and **Vasyl Sup** for the SoopTTS inference optimizations. SoopTTS is an independent project.

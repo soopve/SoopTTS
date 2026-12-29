@@ -1,0 +1,65 @@
+{
+  "files": {
+    "compact_core/codec.json": {
+      "sha256": "097a4a2d722bf3881697d75932ed2fae76f0bcc404dba54d10ceb8c59bdb44a8",
+      "size": 1464
+    },
+    "compact_core/config.json": {
+      "sha256": "ebb26c3e8d8105916f66cc9d71433eeef47eb9cdf0c4acfa1fb871658ad45385",
+      "size": 420
+    },
+    "compact_core/model.safetensors": {
+      "sha256": "aa9f6c4557fb51d2f7f6ee38bd0cfa3c16e3da9c436dd413eda381ad5a8cc829",
+      "size": 5096331780
+    },
+    "synth/model.json": {
+      "sha256": "825b89d4c7470550605a0c1d47f38d8baa461f3012d782a9d0b776122967e0e7",
+      "size": 842
+    },
+    "synth/redae/config.json": {
+      "sha256": "45156fe59707544c66d6a6f855840c39fbf3675420d3ee1bc385c2120722213c",
+      "size": 853
+    },
+    "synth/redae/model.safetensors": {
+      "sha256": "a4049638da91c931492c2fdb7ce10b1eaf79b8de35b163015aba734af9d6d170",
+      "size": 965419080
+    },
+    "synth/tables/time_10_cfg2rows.json": {
+      "sha256": "d1993f2c4238bf56eac84d51929df839a967c29e726cce14e9c109fab5cdda23",
+      "size": 548
+    },
+    "synth/tables/time_10_cfg2rows.safetensors": {
+      "sha256": "7e174bd67bfc869091f21d3b92cb38261f133d3f60f4d5eaa448a21953d77eba",
+      "size": 8274912
+    },
+    "synth/text_tokenizer/tokenizer.json": {
+      "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "size": 11422654
+    },
+    "synth/text_tokenizer/tokenizer_config.json": {
+      "sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+      "size": 9732
+    },
+    "synth/text_tokenizer/vocab.json": {
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "size": 2776833
+    },
+    "voices/campp/campplus_voxceleb.bin": {
+      "sha256": "5b1a88b6f8d85826fabef804779c3372b42f3af21457fa48bd5c097c0686b2de",
+      "size": 29357703
+    },
+    "voices/index.json": {
+      "sha256": "d689afbadab913a6b8d5f785631c85bee47218d20722fd2f275440e4b5bbc80e",
+      "size": 604
+    },
+    "voices/redae/config.json": {
+      "sha256": "45156fe59707544c66d6a6f855840c39fbf3675420d3ee1bc385c2120722213c",
+      "size": 853
+    },
+    "voices/redae/model.safetensors": {
+      "sha256": "cd1526f4e26db9bec41f477ee0a4f1f6706396ffeab6c229aa4f455d25f55229",
+      "size": 1176124672
+    }
+  },
+  "signature": "fr3-sdpa-fp32-v1-dcf1bdcd1b8b25b382fa84c3e34eb82e3054a610"
+}

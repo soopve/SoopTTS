@@ -1,0 +1,99 @@
+{
+  "device": "NVIDIA GeForce RTX 3090",
+  "driver": "620.70.06",
+  "pytorch": "2.9.1+cu130",
+  "cuda": "13.0",
+  "steps": 10,
+  "cfg": 2,
+  "seed": 1234,
+  "sample_rate": 24000,
+  "voices": 2,
+  "utterances": 6,
+  "audio_seconds": 38.24,
+  "passes": 2,
+  "driver_interval_ms": 100,
+  "engines": {
+    "original": {
+      "label": "FireRedTTS3-Base (SDPA)",
+      "width": 1,
+      "seconds": [
+        29.224327753763646,
+        29.109029804822057
+      ],
+      "disk_bytes": 12301337351,
+      "ready_allocated_bytes": 12299613696,
+      "setup_torch_peak_bytes": 15141847552,
+      "synthesis_torch_peak_bytes": 15160985600,
+      "synthesis_torch_reserved_peak_bytes": 15451815936,
+      "setup_driver_max_mib": 15042,
+      "synthesis_driver_max_mib": 15064,
+      "driver_samples": 582,
+      "fp32_matches": 12,
+      "wav_matches": 12
+    },
+    "live": {
+      "label": "SoopTTS Exact Live",
+      "width": 1,
+      "seconds": [
+        5.194041458657011,
+        5.194134209072217
+      ],
+      "disk_bytes": 6084323696,
+      "ready_allocated_bytes": 4891249152,
+      "setup_torch_peak_bytes": 5363859456,
+      "synthesis_torch_peak_bytes": 4968240128,
+      "synthesis_torch_reserved_peak_bytes": 5475663872,
+      "setup_driver_max_mib": 5990,
+      "synthesis_driver_max_mib": 5608,
+      "driver_samples": 104,
+      "fp32_matches": 12,
+      "wav_matches": 12
+    },
+    "batch": {
+      "label": "SoopTTS Exact Batch",
+      "width": 6,
+      "seconds": [
+        3.7727462300099432,
+        3.7676676230039448
+      ],
+      "disk_bytes": 6084323696,
+      "ready_allocated_bytes": 5069704192,
+      "setup_torch_peak_bytes": 5363859456,
+      "synthesis_torch_peak_bytes": 5271908352,
+      "synthesis_torch_reserved_peak_bytes": 6591348736,
+      "setup_driver_max_mib": 6734,
+      "synthesis_driver_max_mib": 6778,
+      "driver_samples": 76,
+      "fp32_matches": 12,
+      "wav_matches": 12
+    }
+  },
+  "voice_preparation": {
+    "resident_encoder": {
+      "torch_peak_mib": 1748.1279296875,
+      "sampled_process_peak_mib": 2276,
+      "workers_released": 2
+    },
+    "staged_encoder": {
+      "torch_peak_mib": 131.5712890625,
+      "sampled_process_peak_mib": 478,
+      "workers_released": 2
+    }
+  },
+  "verification": {
+    "reference": "FireRedTTS3-Base (SDPA)",
+    "utterances": 64,
+    "samples_per_engine": 6977280,
+    "audio_seconds": 290.72,
+    "matches": {
+      "live": {
+        "fp32": 64,
+        "wav": 64
+      },
+      "batch": {
+        "fp32": 64,
+        "wav": 64
+      }
+    }
+  }
+}

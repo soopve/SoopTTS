@@ -1,0 +1,17 @@
+{
+  "signature": "fr3-sdpa-fp32-v1-dcf1bdcd1b8b25b382fa84c3e34eb82e3054a610",
+  "sha256": "ce7ac41f7cb157b2a63495a8ef39b1f794b2543df246e932be9becf5132a09e9",
+  "size": 42232,
+  "device": "NVIDIA GeForce RTX 3090",
+  "torch": "2.9.1+cu130",
+  "payload": 41984,
+  "voice": "voice_a",
+  "id": "tetiana-001131",
+  "audio_sha256": "1ce3f3f66ca4edaf69855247009c0c4982c77734e4d392a0962d80c61c3f0a43",
+  "text": "Але третього дня вже стало очевидним, що весни йому не перегнати.",
+  "padded_samples": 149760,
+  "sr": 24000,
+  "source": "https://huggingface.co/datasets/Yehor/opentts-uk",
+  "license": "Apache-2.0",
+  "modification": "Encoded with RedAE and CAM++ for SoopTTS Exact. Original WAV excluded."
+}

@@ -1,0 +1,74 @@
+[
+  {
+    "tag": "01_voice_a",
+    "voice": "voice_a",
+    "text": "За вікном на гілці сидить маленька синиця.",
+    "seed": 1234,
+    "samples": 111360,
+    "hashes": {
+      "latent": "475a20f6eedc026669d309b7141b6ce238211a1b8f5a6e9d24e8b6bd05f647d2",
+      "decoder": "b5d03f5072c6a2f55f9b48e45ac4e9687e0f4b29b59285e04ffb43bba9655087",
+      "wave": "10558b3a7df7d74a5926edc98301995eaeb9e389427248460205d318368e308c"
+    }
+  },
+  {
+    "tag": "01_voice_b",
+    "voice": "voice_b",
+    "text": "За вікном на гілці сидить маленька синиця.",
+    "seed": 1234,
+    "samples": 96000,
+    "hashes": {
+      "latent": "69f1cdadb30f44d72186954a292dbcf6a661634a3d567b9e5b7847c9cf7e46bb",
+      "decoder": "6544610a49522614442b3e3a4ff41ab95c955b5a81d0c81e02652b8da80d28de",
+      "wave": "f756a740211fb7857cb1bf342b4c50d4102f94c94a76b2126f4487feaad8cdc3"
+    }
+  },
+  {
+    "tag": "02_voice_a",
+    "voice": "voice_a",
+    "text": "На столі лежать два олівці й чистий аркуш паперу.",
+    "seed": 1234,
+    "samples": 122880,
+    "hashes": {
+      "latent": "819a7bb2b160390eea5adb4f0e9d73c98fafe9f197c9194aad654d1424121949",
+      "decoder": "a51842e9da5d66253d9a6cb60905c1850f9fccba0d34f35bbf77a805fc53d42e",
+      "wave": "a37d0dac4bd964d1187e41eeac88b63eb7b02ad7259f63e7a76a7c0b311ddd5b"
+    }
+  },
+  {
+    "tag": "02_voice_b",
+    "voice": "voice_b",
+    "text": "На столі лежать два олівці й чистий аркуш паперу.",
+    "seed": 1234,
+    "samples": 107520,
+    "hashes": {
+      "latent": "ff967e638702dc0ab1d4aaf154d9d448dd81c6b4a7d5c6a1a5ed388affad00cc",
+      "decoder": "8f6f8659ae411cd039c4271216ec7d5b70ac095602ac5ab93c523d8167b754da",
+      "wave": "231990474cac3b71239bd0edd1c7c3015a9a5298aaa5d40461c5d6159c7149b1"
+    }
+  },
+  {
+    "tag": "03_voice_a",
+    "voice": "voice_a",
+    "text": "Після обіду я зайду до бібліотеки по книжку.",
+    "seed": 1234,
+    "samples": 107520,
+    "hashes": {
+      "latent": "197980f1295ec6fc110109c8644717fab962ca49233837c942bf930e3b6793ba",
+      "decoder": "e84a1c1b8fb78a559fb9d6c342db3e67e45146bb43cc9e6ff4fe17da801a6543",
+      "wave": "acf2d371722d40bc66baaf653bc6a4ec4b28394b942ec1ee789901b8c377cdd9"
+    }
+  },
+  {
+    "tag": "03_voice_b",
+    "voice": "voice_b",
+    "text": "Після обіду я зайду до бібліотеки по книжку.",
+    "seed": 1234,
+    "samples": 96000,
+    "hashes": {
+      "latent": "1d14353817a938297babc746083bf05b93fbd897f6a7f09fb5cbe753a4e9a716",
+      "decoder": "7c03a02e88f4b1c7826c124ceb7e9b3be302011ca84ee1046033f530c8ee4a7e",
+      "wave": "0efaf781284cc918e46e50e2907d099587e9f89cad6ba56686186e31632d95ac"
+    }
+  }
+]

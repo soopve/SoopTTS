@@ -1,0 +1,21 @@
+SoopTTS Exact
+Independent inference optimizations by Vasyl Sup (Soop).
+
+Based on FireRedTTS3-Base by FireRedTeam and contributors.
+Code https://github.com/FireRedTeam/FireRedTTS3
+Model https://huggingface.co/FireRedTeam/FireRedTTS3
+The upstream project identifies its license as Apache License 2.0.
+The original upstream attribution and licensing notices belong to their respective holders.
+
+SoopTTS adds a local SDPA setup, compact inference packing, CUDA and Triton kernels,
+graph capture, prompt caching and multi-request scheduling.
+The GitHub source distribution includes two derived Ukrainian voice profiles
+and short reference texts from Yehor/opentts-uk, licensed under Apache-2.0.
+Tetiana (tetiana-001131) and Mykyta (mykyta-001550) were encoded with RedAE
+and CAM++. Original recordings are excluded.
+https://huggingface.co/datasets/Yehor/opentts-uk
+
+The separate model bundle contains repacked FireRedTTS3-Base weights, split
+RedAE components, a precomputed time table, CAM++ and tokenizer files.
+No endorsement by the upstream project or the speakers is implied.
+See THIRD_PARTY.md for provenance and the upstream voice cloning advisory.
