@@ -1,5 +1,7 @@
 """Install the verified SoopTTS Exact weights, two profiles and reference hashes."""
 import argparse
+import hashlib
+import json
 import os
 import shutil
 import sys
@@ -11,17 +13,41 @@ from prepare import (COMPACT, EXP, INPUTS, ROOT, SYNTH, WEIGHTS, FILES, REVISION
 
 # Download only the verified release, even when the public model card changes.
 HUB_ID = "SoopVE/SoopTTS-Exact"
-HUB_REVISION = "be2779cf55532fbaae6be7690e4d45b4e97abd0d"
+HUB_REVISION = "f5f71ee4f4dc5151d00ca53ae383a38e2c81577c"
+MODEL_VERSION = "1.0.0"
+CONFIG_SHA256 = "8c5974c1b90d497fa65d7f42a8eb6849c5eae273a0e710e11417c714645f909f"
+LOCAL_CONFIG = Path(__file__).with_name("model_config.json")
 MANIFEST = Path(__file__).with_name("assets.json")
+MANIFEST_SHA256 = "4a884224b9314490bf8ff5fd3619f0e12475edd1dd6c365579bf3b59fe303c48"
 VOICES = EXP / "02_prepare/addons/voices"
 EXAMPLES = ROOT / "examples/profiles"
 PARTS = {"compact_core": COMPACT, "synth": SYNTH, "voices": VOICES}
 
 
-def assets():
-    if sha(MANIFEST) != "4a884224b9314490bf8ff5fd3619f0e12475edd1dd6c365579bf3b59fe303c48":
+def assets(config=LOCAL_CONFIG):
+    """Check the release, then use its pinned manifest to select model components."""
+    if config.is_symlink() or not config.is_file() or config.stat().st_size > 65536:
+        raise ValueError("Missing or invalid SoopTTS config.json")
+    raw = config.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != CONFIG_SHA256:
+        raise ValueError("SoopTTS config.json SHA-256 mismatch")
+    model = json.loads(raw)
+    if (model["schema_version"] != 1 or model["model_type"] != "sooptts_exact"
+            or model["model_version"] != MODEL_VERSION or model["base_revision"] != REVISION):
+        raise ValueError("Incompatible SoopTTS release")
+    bundle = model["bundle"]
+    data = MANIFEST.read_bytes()
+    if (bundle["manifest_sha256"] != MANIFEST_SHA256
+            or hashlib.sha256(data).hexdigest() != MANIFEST_SHA256):
         raise ValueError("Unexpected SoopTTS Exact manifest")
-    return read(MANIFEST)["files"]
+    files = json.loads(data)["files"]
+    if (bundle["format"] != "sooptts-flat-v1"
+            or set(bundle["components"]) != set(PARTS)
+            or {k.split("/", 1)[0] for k in files} != set(bundle["components"])
+            or len(files) != bundle["asset_count"]
+            or sum(item["size"] for item in files.values()) != bundle["asset_bytes"]):
+        raise ValueError("SoopTTS asset list differs from config.json")
+    return files
 
 
 def paths(name):
@@ -31,16 +57,34 @@ def paths(name):
 
 def install_weights(source, repo_id):
     if source is None:
-        from huggingface_hub import snapshot_download
-        official = repo_id == HUB_ID
-        source = Path(snapshot_download(
-            repo_id=repo_id, revision=HUB_REVISION if official else None,
-            token=False if official else None,
-            allow_patterns=[paths(n)[1] for n in assets()],
-            local_dir=ROOT / "cache/bundle",
-        ))
+        source = ROOT / "cache/bundle"
+        cached = source / "config.json"
+        expected = assets(cached) if cached.is_file() else assets()
+        # Resume interrupted downloads without requesting a verified config again.
+        required = [] if cached.is_file() else ["config.json"]
+        for key, item in expected.items():
+            name = paths(key)[1]
+            local = source / name
+            if not local.is_file() or local.stat().st_size != item["size"]:
+                required.append(name)
+        if required:
+            from huggingface_hub import snapshot_download
+            official = repo_id == HUB_ID
+            source = Path(snapshot_download(
+                repo_id=repo_id, revision=HUB_REVISION if official else None,
+                token=False if official else None,
+                allow_patterns=required, local_dir=source,
+            ))
+        config = source / "config.json"
+    else:
+        config = source / "config.json"
+        # Original offline exports contain only the 15 assets. A supplied config
+        # must always validate, including on manual installs.
+        if not config.exists() and not config.is_symlink():
+            config = LOCAL_CONFIG
+    verified = assets(config)
     files = []
-    for key, values in assets().items():
+    for key, values in verified.items():
         dest, flat = paths(key)
         src = source / flat
         if not src.is_file():
@@ -65,7 +109,7 @@ def install_weights(source, repo_id):
             staged = Path(tmp) / dest.name
             shutil.copyfile(src, staged)
             staged.replace(dest)
-    print("Verified the synthesis and voice preparation weights.", flush=True)
+    print(f"Verified SoopTTS Exact {MODEL_VERSION} config and {len(verified)} model files.", flush=True)
 
 
 def build_from_original():

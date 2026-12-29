@@ -27,7 +27,7 @@ The second row includes driver and library overhead. I sampled it every 100 ms w
 
 Use Linux x86-64, an **NVIDIA GeForce RTX 3090** (24 GiB), a driver compatible with CUDA 13.0, Python 3.12, Git, a C compiler, `nvidia-smi` and `flock`. Allow about 50 GiB of free disk space for setup from source. If Python development headers are missing, the launcher tries to unpack them locally using APT. The optimized loader checks for at least 7 GiB of free VRAM.
 
-[Download the source ZIP](https://github.com/soopve/SoopTTS/archive/refs/heads/main.zip), extract it, open a terminal in the project folder and run
+[Download SoopTTS Exact v1.0.0 (ZIP)](https://github.com/soopve/SoopTTS/releases/download/v1.0.0/SoopTTS-Exact-v1.0.0.zip), extract it, open a terminal in the project folder and run
 
 ```bash
 bash run.sh
@@ -47,9 +47,11 @@ On the first run, the launcher creates `.venv/`, installs dependencies and prepa
 
 ## Model installation
 
-**Automatic download.** On first use, `bash run.sh` downloads the [SoopTTS Exact model](https://huggingface.co/SoopVE/SoopTTS-Exact) from Hugging Face. The 15 files total **6.79 GiB** including the voice encoder. The launcher checks each file against the [SHA-256 manifest](tools/assets.json). You can run `bash run.sh --setup-only` to install without speaking. Existing installations keep their weights.
+**Automatic download.** On first use, `bash run.sh` retrieves the root `config.json` for SoopTTS Exact 1.0.0 and 15 model files from [Hugging Face](https://huggingface.co/SoopVE/SoopTTS-Exact). The bundle includes the voice encoder and totals **6.79 GiB**. Before installing, the launcher checks the version, bundle parameters, configuration SHA-256 and [file checksums](tools/assets.json). Run `bash run.sh --setup-only` to install without speaking.
 
-**Manual download.** Open [Files and versions](https://huggingface.co/SoopVE/SoopTTS-Exact/tree/be2779cf55532fbaae6be7690e4d45b4e97abd0d), save all 15 files beginning with `compact_core--`, `synth--` or `voices--` in one folder, and keep their names unchanged. On a fresh checkout, replace the path below with your folder.
+After setup, synthesis works offline. Existing installations skip model and configuration downloads. The launcher sends no usage statistics.
+
+**Manual download.** Open [Files for version 1.0.0](https://huggingface.co/SoopVE/SoopTTS-Exact/tree/f5f71ee4f4dc5151d00ca53ae383a38e2c81577c). Save the root `config.json` and the 15 files starting with `compact_core--`, `synth--` or `voices--` in one folder. Keep their names unchanged. On a fresh checkout, replace the path below with your folder.
 
 ```bash
 SOOPTTS_BUNDLE_DIR="/path/to/weights" bash run.sh

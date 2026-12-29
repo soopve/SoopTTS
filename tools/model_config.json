@@ -1,0 +1,56 @@
+{
+  "model_type": "sooptts_exact",
+  "model_version": "1.0.0",
+  "schema_version": 1,
+  "base_model": "FireRedTeam/FireRedTTS3",
+  "base_variant": "Base",
+  "base_revision": "dcf1bdcd1b8b25b382fa84c3e34eb82e3054a610",
+  "language": "uk",
+  "audio": {
+    "sample_rate": 24000,
+    "channels": 1,
+    "samples_per_frame": 960,
+    "frames_per_patch": 4
+  },
+  "qwen3": {
+    "num_hidden_layers": 28,
+    "hidden_size": 2048,
+    "intermediate_size": 6144,
+    "num_attention_heads": 16,
+    "num_key_value_heads": 8,
+    "vocab_size": 151936
+  },
+  "patch_encoder": {
+    "depth": 8,
+    "hidden_size": 1024,
+    "num_heads": 16,
+    "mlp_ratio": 4
+  },
+  "dit": {
+    "depth": 11,
+    "hidden_size": 1024,
+    "num_heads": 16,
+    "mlp_ratio": 3,
+    "num_history_patches": 2,
+    "steps": 10,
+    "guidance_scale": 2
+  },
+  "redae": {
+    "bottleneck_dim": 64,
+    "encoder_layers": 18,
+    "downsample_layers": 4,
+    "decoder_layers": 18
+  },
+  "speaker_embedding_dim": 512,
+  "bundle": {
+    "format": "sooptts-flat-v1",
+    "components": [
+      "compact_core",
+      "synth",
+      "voices"
+    ],
+    "asset_count": 15,
+    "asset_bytes": 7289722950,
+    "manifest_sha256": "4a884224b9314490bf8ff5fd3619f0e12475edd1dd6c365579bf3b59fe303c48"
+  }
+}
