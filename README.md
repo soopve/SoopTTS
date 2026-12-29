@@ -8,7 +8,16 @@
 
 **SoopTTS Exact is my faster, smaller version of [FireRedTTS3-Base](https://github.com/FireRedTeam/FireRedTTS3) for Ukrainian speech synthesis.** I rebuilt the model from FireRedTeam’s original weights and optimized it for the NVIDIA GeForce RTX 3090 without retraining.
 
-The synthesis files take **5.67 GiB** (50.54% less than Base). The full bundle adds **1.12 GiB** for voice encoding and takes **6.79 GiB** (40.74% less than Base). Live and Batch share one copy.
+**On disk**, Live and Batch share **5.67 GiB** of synthesis files, down from **11.46 GiB** for Base (50.54% smaller). The voice encoder adds 1.12 GiB, bringing the full model bundle to **6.79 GiB** (40.74% smaller than Base).
+
+**During synthesis**, PyTorch used about one third as much GPU memory at peak in both modes. I measured the entire process separately on the same RTX 3090.
+
+| VRAM during synthesis | Base · SDPA | Live | Batch |
+|---|---:|---:|---:|
+| Peak allocated by PyTorch | 14.12 GiB | **4.63 GiB** (−67.23%) | **4.91 GiB** (−65.23%) |
+| Highest reading for the entire process | 14.71 GiB | **5.48 GiB** (−62.77%) | **6.62 GiB** (−55.01%) |
+
+The second row includes driver and library overhead. I sampled it every 100 ms with `nvidia-smi`. [How I measured memory](benchmarks/README.md#memory-and-storage)
 
 ## Quick start
 
