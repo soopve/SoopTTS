@@ -31,7 +31,9 @@ Use Linux x86-64, an **NVIDIA GeForce RTX 3090** (24 GiB), a driver compatible w
 bash run.sh
 ```
 
-Enter the Ukrainian text when prompted. The defaults are **Tetiana** and **Live**. You can also pass everything on the command line.
+When you see `Text to speak / Текст для озвучення`, type a sentence in Ukrainian and press **Enter**. By default, SoopTTS reads it in **Tetiana’s voice** using **Live mode**.
+
+Use `--voice mykyta` to switch voices or `--mode batch` to process several lines together. To skip the prompt, supply text with `--text` or a file with `--input`.
 
 ```bash
 bash run.sh --voice tetiana --text 'Вітаю! Сьогодні гарний день.'
