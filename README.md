@@ -8,11 +8,13 @@
 
 **SoopTTS Exact is my faster, smaller version of [FireRedTTS3-Base](https://github.com/FireRedTeam/FireRedTTS3) for Ukrainian speech synthesis.** I rebuilt the model from FireRedTeam’s original weights and optimized it for the NVIDIA GeForce RTX 3090 without retraining.
 
+✅ **Bit-for-bit identical audio to FireRedTTS3-Base on all 64 test utterances.** I compared Live and Batch with the full model running PyTorch SDPA. Both modes matched every FP32 sample and every byte of the exported PCM16 WAV files. [How I verified this](#what-exact-means)
+
 **On disk**, Live and Batch share **5.67 GiB** of synthesis files, down from **11.46 GiB** for Base (50.54% smaller). The voice encoder adds 1.12 GiB, bringing the full model bundle to **6.79 GiB** (40.74% smaller than Base).
 
 **During synthesis**, PyTorch used about one third as much GPU memory at peak in both modes. I measured the entire process separately on the same RTX 3090.
 
-| VRAM during synthesis | Base · SDPA | Live | Batch |
+| VRAM during synthesis | Base · SDPA | 🟦 Live | 🟪 Batch |
 |---|---:|---:|---:|
 | Peak allocated by PyTorch | 14.12 GiB | **4.63 GiB** (−67.23%) | **4.91 GiB** (−65.23%) |
 | Highest reading for the entire process | 14.71 GiB | **5.48 GiB** (−62.77%) | **6.62 GiB** (−55.01%) |
@@ -83,20 +85,31 @@ On the six-second references the worker used up to **478 MiB** of sampled proces
 
 ## Results on one RTX 3090
 
-Six utterances, two prepared voices, **38.24 s** of audio per pass. Mean of two warm passes.
+I timed six utterances across two voices, totaling **38.24 seconds of speech** per pass. The times below are averages of two warm passes. I checked bitwise identity separately across 64 utterances.
 
-| Metric | FireRedTTS3-Base · SDPA | Live | Batch |
+| Metric | FireRedTTS3-Base · SDPA | 🟦 Live | 🟪 Batch |
 |---|---:|---:|---:|
 | Synthesis assets on disk | 11.46 GiB | 5.67 GiB | 5.67 GiB |
-| Peak allocated by PyTorch during synthesis | 14.12 GiB | 4.63 GiB | 4.91 GiB |
+| Peak PyTorch allocation | 14.12 GiB | 4.63 GiB | 4.91 GiB |
 | Highest sampled process VRAM | 14.71 GiB | 5.48 GiB | 6.62 GiB |
-| Generation time | 29.167 s | 5.194 s | 3.770 s |
-| Audio seconds per wall second | 1.31× | 7.36× | 10.14× |
+| Time for six utterances | 29.167 s | **5.194 s** | **3.770 s** |
+| Speed relative to real time | 1.31× | 7.36× | 10.14× |
 | Speedup over Base | 1.00× | **5.62×** | **7.74×** |
+| **Bitwise matches (FP32 and WAV)** | Reference | ✅ **64/64** | ✅ **64/64** |
 
 Peak sampled process VRAM fell by **62.77% in Live** and **55.01% in Batch**. Batch measures total throughput across six jobs. Loading, warm-up and WAV export fall outside the timer. The [method and raw values](benchmarks/README.md) explain how to compare these results.
 
-**Exact** refers to the comparison with full Base using PyTorch SDPA and identical inputs and seeds. Both modes matched all 64 test utterances byte for byte in FP32 and exported PCM16 WAV. This checks reproducibility on the tested stack. Speaker similarity and other hardware require separate evaluation.
+### What Exact means
+
+I generated the same 64 utterances with the full **FireRedTTS3-Base**, Live and Batch using the same texts, voice references and random seeds. My reference used PyTorch SDPA in place of FlashAttention 2.
+
+1. **Before export**, I compared the raw bytes of all **6,977,280 FP32 audio samples** per mode (290.72 seconds at 24 kHz). Every bit matched Base.
+2. **After export**, I compared each complete PCM16 WAV file with its Base counterpart. All **64 files** matched byte for byte in each mode.
+
+These [results](benchmarks/results.json) cover the tested RTX 3090 setup and inputs. They do not establish bitwise identity on other hardware or with other attention implementations.
+
+> [!TIP]
+> Run `bash run.sh --verify` to check both modes against the [six bundled Base waveform hashes](examples/profiles/checks.json). The full [64-utterance test](benchmarks/README.md#what-was-verified) uses a separate corpus.
 
 ## Reuse a loaded instance in Python
 
