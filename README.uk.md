@@ -1,10 +1,12 @@
 # SoopTTS Exact
 
+**[English](README.md)** · **Українською**
+
 **Удвічі менша. Швидший синтез. Ті самі біти.**
 
-**Василь Суп · Vasyl Sup** ([@soopve](https://github.com/soopve)) · [English](README.md) · [Методика вимірювань](benchmarks/README.md) · [Авторство й ліцензія](THIRD_PARTY.md)
+**Василь Суп · Vasyl Sup** ([@soopve](https://github.com/soopve)) · [Методика вимірювань](benchmarks/README.md) · [Авторство й ліцензія](THIRD_PARTY.md)
 
-**SoopTTS Exact — прискорена версія [FireRedTTS3-Base](https://github.com/FireRedTeam/FireRedTTS3) для синтезу українського мовлення.** Василь Суп перебудував модель для генерації на NVIDIA GeForce RTX 3090 й заново зібрав її з оригінальних ваг FireRedTeam без донавчання.
+**SoopTTS Exact — моя швидша й компактніша версія [FireRedTTS3-Base](https://github.com/FireRedTeam/FireRedTTS3) для синтезу українського мовлення.** Я заново зібрав модель з оригінальних ваг FireRedTeam без донавчання й оптимізував її для NVIDIA GeForce RTX 3090.
 
 Для синтезу потрібно **5,67 ГіБ** (на 50,54% менше за Base). Повний комплект містить ще **1,12 ГіБ** для підготовки голосів і займає **6,79 ГіБ** (на 40,74% менше за Base). Режими Live і Batch використовують спільні ваги.
 

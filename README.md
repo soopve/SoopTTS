@@ -1,10 +1,12 @@
 # SoopTTS Exact
 
+**English** · **[Українською](README.uk.md)**
+
 **Half the size. Faster synthesis. Same bits.**
 
-**Vasyl Sup** ([@soopve](https://github.com/soopve)) · [Українською](README.uk.md) · [Measurements](benchmarks/README.md) · [Attribution](THIRD_PARTY.md)
+**Vasyl Sup** ([@soopve](https://github.com/soopve)) · [Measurements](benchmarks/README.md) · [Attribution](THIRD_PARTY.md)
 
-**SoopTTS Exact is a faster, smaller build of [FireRedTTS3-Base](https://github.com/FireRedTeam/FireRedTTS3) for Ukrainian speech synthesis.** Vasyl Sup rebuilt the inference model for the NVIDIA GeForce RTX 3090 from FireRedTeam’s original weights without retraining.
+**SoopTTS Exact is my faster, smaller version of [FireRedTTS3-Base](https://github.com/FireRedTeam/FireRedTTS3) for Ukrainian speech synthesis.** I rebuilt the model from FireRedTeam’s original weights and optimized it for the NVIDIA GeForce RTX 3090 without retraining.
 
 The synthesis files take **5.67 GiB** (50.54% less than Base). The full bundle adds **1.12 GiB** for voice encoding and takes **6.79 GiB** (40.74% less than Base). Live and Batch share one copy.
 
