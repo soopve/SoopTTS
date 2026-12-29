@@ -9,8 +9,9 @@ from pathlib import Path
 from prepare import (COMPACT, EXP, INPUTS, ROOT, SYNTH, WEIGHTS, FILES, REVISION,
                      read, sha, verify_file, stage_sdpa, run, RUNTIME)
 
-# An official mirror can be pinned here. A local download can also be used offline.
-HUB_ID = ""
+# Download only the verified release, even when the public model card changes.
+HUB_ID = "SoopVE/SoopTTS-Exact"
+HUB_REVISION = "be2779cf55532fbaae6be7690e4d45b4e97abd0d"
 MANIFEST = Path(__file__).with_name("assets.json")
 VOICES = EXP / "02_prepare/addons/voices"
 EXAMPLES = ROOT / "examples/profiles"
@@ -31,8 +32,13 @@ def paths(name):
 def install_weights(source, repo_id):
     if source is None:
         from huggingface_hub import snapshot_download
-        source = Path(snapshot_download(repo_id, allow_patterns=[paths(n)[1] for n in assets()],
-                                        local_dir=ROOT / "cache/bundle"))
+        official = repo_id == HUB_ID
+        source = Path(snapshot_download(
+            repo_id=repo_id, revision=HUB_REVISION if official else None,
+            token=False if official else None,
+            allow_patterns=[paths(n)[1] for n in assets()],
+            local_dir=ROOT / "cache/bundle",
+        ))
     files = []
     for key, values in assets().items():
         dest, flat = paths(key)

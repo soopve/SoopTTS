@@ -4,7 +4,7 @@
 
 **Half the size. Faster synthesis. Same bits.**
 
-**Vasyl Sup** ([@soopve](https://github.com/soopve)) · [Measurements](benchmarks/README.md) · [Attribution](THIRD_PARTY.md)
+**Vasyl Sup** ([@soopve](https://github.com/soopve)) · [Model weights · 6.79 GiB](https://huggingface.co/SoopVE/SoopTTS-Exact) · [Measurements](benchmarks/README.md) · [Attribution](THIRD_PARTY.md)
 
 **SoopTTS Exact is my faster, smaller version of [FireRedTTS3-Base](https://github.com/FireRedTeam/FireRedTTS3) for Ukrainian speech synthesis.** I rebuilt the model from FireRedTeam’s original weights and optimized it for the NVIDIA GeForce RTX 3090 without retraining.
 
@@ -47,18 +47,17 @@ On the first run, the launcher creates `.venv/`, installs dependencies and prepa
 
 ## Model installation
 
-Choose one path before the first run. Both use the pinned [FireRedTTS3 source](THIRD_PARTY.md) and the two included profiles. The source release excludes model weights.
+**Automatic download.** On first use, `bash run.sh` downloads the [SoopTTS Exact model](https://huggingface.co/SoopVE/SoopTTS-Exact) from Hugging Face. The 15 files total **6.79 GiB** including the voice encoder. The launcher checks each file against the [SHA-256 manifest](tools/assets.json). You can run `bash run.sh --setup-only` to install without speaking. Existing installations keep their weights.
 
-1. **Build from Base (default).** With no mirror configured, `bash run.sh` downloads and verifies eight [FireRedTeam Base files](https://huggingface.co/FireRedTeam/FireRedTTS3) totaling **12.3 GB** (11.46 GiB), then builds the compact synthesis files locally. Keep the original RedAE and CAM++ files to add voices later. Run `bash run.sh --setup-only` to prepare everything without generating speech.
-2. **Install a prepared bundle.** If you already have access to a matching 6.79 GiB bundle, use a local directory or a Hugging Face model repository. Replace the example path or repository ID below. The local directory takes priority. The launcher verifies sizes and SHA-256 hashes against [the manifest](tools/assets.json).
+**Manual download.** Open [Files and versions](https://huggingface.co/SoopVE/SoopTTS-Exact/tree/be2779cf55532fbaae6be7690e4d45b4e97abd0d), save all 15 files beginning with `compact_core--`, `synth--` or `voices--` in one folder, and keep their names unchanged. On a fresh checkout, replace the path below with your folder.
 
 ```bash
-SOOPTTS_BUNDLE_DIR=/path/to/bundle bash run.sh --setup-only
-# Or use a compatible mirror
-SOOPTTS_REPO=owner/repository bash run.sh --setup-only
+SOOPTTS_BUNDLE_DIR="/path/to/weights" bash run.sh
 ```
 
-There is no default mirror. These settings select the model files on first setup. They do not replace an existing installation. Dependencies and upstream code still require network access on a fresh checkout. Model sizes exclude original downloads retained for a local build, temporary files, caches and the Python environment.
+A local folder takes priority. Allow another 6.79 GiB for the installed copy when importing from outside the project cache. Both methods require additional space and network access for Python dependencies and the [pinned FireRedTTS3 code](THIRD_PARTY.md) on first setup.
+
+To install from a compatible mirror, run `SOOPTTS_REPO=owner/repository bash run.sh --setup-only` with the mirror’s repository ID. To rebuild from the original 12.3 GB of Base files, use `SOOPTTS_FROM_SOURCE=1 bash run.sh` in a fresh checkout without a local bundle. A failed compact download stops the installer without starting a Base download.
 
 ## Choose a mode
 

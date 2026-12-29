@@ -84,6 +84,9 @@ fi
 [[ $(git -C upstream rev-parse HEAD) == "$commit" ]] || fail "Unexpected upstream revision. See README.md."
 if [[ ! -f runtime_inputs/checks.json ]]; then
     mirror=${SOOPTTS_REPO:-$("$py" tools/bundle.py --show-repo)}
+    if [[ ${SOOPTTS_FROM_SOURCE:-0} == 1 ]]; then
+        mirror=""
+    fi
     if [[ -n ${SOOPTTS_BUNDLE_DIR:-} ]]; then
         "$py" tools/bundle.py --local "$SOOPTTS_BUNDLE_DIR"
     elif [[ -n "$mirror" ]]; then
