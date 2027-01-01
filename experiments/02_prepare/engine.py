@@ -108,16 +108,20 @@ class PreparedBase:
             self.prepared[name]=(info,z.cuda(),spk.cuda())
         return self.prepared[name]
 
+    def speech_tokens(self,info,text,language):
+        # Match Base.generate exactly. Keep the original profile transcription intact.
+        from soop_languages import speech_input
+        return self._tokenize_text(speech_input(language,info['text'],text))
+
     @torch.inference_mode()
-    def speak(self,voice,text,*,steps=None,cfg=2.,seed=1234):
+    def speak(self,voice,text,*,steps=None,cfg=2.,seed=1234,language="Ukrainian"):
         if steps is None:steps=self.default_steps
         table_path(steps)
         if not cfg>0:raise ValueError('Use positive CFG')
         if not text.strip() or '<|' in text:raise ValueError("Invalid speech text")
         if not self.online_time:self.tts_core.bind(steps)
         info,z,spk=self.profile(voice)
-        prompt=info['text'].rstrip()+' '
-        ids=self._tokenize_text(f'<|Ukrainian|><|sot|>{prompt}{text}<|eot|>')
+        ids=self.speech_tokens(info,text,language)
         if seed is not None:fix_seed(seed)
         latent=self.tts_core.generate(spk_emb=spk,text_tokens=ids,prompt_latents=z,
                n_timesteps=steps,inference_cfg=cfg,stop_threshold=.5,min_gen_steps=6,max_gen_steps=None)

@@ -6,9 +6,9 @@
 
 **Vasyl Sup** ([@soopve](https://github.com/soopve)) · [Model weights · 6.79 GiB](https://huggingface.co/SoopVE/SoopTTS-Exact) · [Measurements](benchmarks/README.md) · [Attribution](THIRD_PARTY.md)
 
-**SoopTTS Exact is my faster, smaller version of [FireRedTTS3-Base](https://github.com/FireRedTeam/FireRedTTS3) for Ukrainian speech synthesis.** I rebuilt the model from FireRedTeam’s original weights and optimized it for the NVIDIA GeForce RTX 3090 without retraining.
+**SoopTTS Exact is my faster, smaller version of [FireRedTTS3-Base](https://github.com/FireRedTeam/FireRedTTS3).** I rebuilt the model from FireRedTeam’s original weights and optimized it for the NVIDIA GeForce RTX 3090 without retraining. This development branch exposes the 24 language and 21 Chinese dialect tags of Base. Ukrainian remains the default.
 
-✅ **Bit-for-bit identical audio to FireRedTTS3-Base on all 64 test utterances.** I compared Live and Batch with the full model running PyTorch SDPA. Both modes matched every FP32 sample and every byte of the exported PCM16 WAV files. [How I verified this](#what-exact-means)
+✅ **Bit-for-bit identical audio to FireRedTTS3-Base on all 64 Ukrainian test utterances.** I compared Live and Batch with the full model running PyTorch SDPA. Both modes matched every FP32 sample and every byte of the exported PCM16 WAV files. [How I verified this](#what-exact-means)
 
 **On disk**, Live and Batch share **5.67 GiB** of synthesis files, down from **11.46 GiB** for Base (50.54% smaller). The voice encoder adds 1.12 GiB, bringing the full model bundle to **6.79 GiB** (40.74% smaller than Base).
 
@@ -27,7 +27,7 @@ The second row includes driver and library overhead. I sampled it every 100 ms w
 
 Use Linux x86-64, an **NVIDIA GeForce RTX 3090** (24 GiB), a driver compatible with CUDA 13.0, Python 3.12, Git, a C compiler, `nvidia-smi` and `flock`. Allow about 50 GiB of free disk space for setup from source. If Python development headers are missing, the launcher tries to unpack them locally using APT. The optimized loader checks for at least 7 GiB of free VRAM.
 
-[Download SoopTTS Exact v1.0.0 (ZIP)](https://github.com/soopve/SoopTTS/releases/download/v1.0.0/SoopTTS-Exact-v1.0.0.zip), extract it, open a terminal in the project folder and run
+For multilingual synthesis, extract `SoopTTS-multilingual-preview.zip` into a separate folder. Open a terminal in the extracted `SoopTTS` directory containing `run.sh` or use this checkout. The [v1.0.0 archive](https://github.com/soopve/SoopTTS/releases/download/v1.0.0/SoopTTS-Exact-v1.0.0.zip) supports Ukrainian only. Run
 
 ```bash
 bash run.sh
@@ -42,6 +42,19 @@ bash run.sh --voice tetiana --text 'Вітаю! Сьогодні гарний д
 bash run.sh --voice mykyta --text 'Добрий вечір! Як минув день?'
 bash run.sh --mode batch --voice mykyta --input examples/uk.txt
 ```
+
+### Select a language
+
+Both Live and Batch reproduced 48 additional full FireRedTTS3-Base (PyTorch SDPA) test cases on an RTX 3090, byte for byte in FP32 and PCM16 WAV. The set covered 24 languages, 21 Chinese dialects, the English sentence with a Ukrainian tag, and two utterances with an additional profile. All dialects used the same Chinese text. This check measures parity with Base. Accent and naturalness require separate evaluation.
+
+```bash
+bash run.sh --list-languages
+bash run.sh --language en --text 'Welcome to our home.'
+bash run.sh --lang pl --mode batch --voice mykyta --text 'Miło cię widzieć.'
+bash run.sh --language ZH_Sichuan --text '欢迎来成都。'
+```
+
+The CLI applies one target language to every line. Use a listed code or a FireRed name such as `English`. Language selection works offline with the same weights. Supply text in that language, writing numbers and abbreviations as they should sound. The selector does not translate, detect the language, or run a separate normalization service. The reference transcript always stays in its original language. For pronunciation checks, try a speaker recorded in the target language. The published 64-utterance comparison and six startup checks cover Ukrainian. Language tags alone do not establish pronunciation quality.
 
 On the first run, the launcher creates `.venv/`, installs dependencies and prepares the model. Before synthesis it checks six reference signals in each mode. Successful verification is cached. Run `bash run.sh --verify` to repeat the checks. The terminal prints the paths to the **24 kHz WAVs** under `runs/`. The manifest also contains your input text.
 
@@ -123,10 +136,15 @@ model = sooptts.load("batch")  # sooptts.load() selects Live
 outputs = model.speak_many([
     ("voice_a", "Добрий день!", 1234),
     ("voice_b", "Радий вас чути.", 1234),
+    ("voice_a", "Good morning!", 1234, "en"),
+    ("voice_b", "Guten Morgen!", 1234, "German"),
 ])
 for waveform, sample_rate in outputs:
     print(waveform.shape, sample_rate)
+waveform, sample_rate = model.speak("voice_a", "Bonjour !", language="fr")
 ```
+
+Live and Batch accept the same optional language argument. For a list of canonical names, see `sooptts.SUPPORTED_LANGUAGES`. Existing three-field jobs still use Ukrainian. A language applies to its own utterance only.
 
 Each result is a CUDA FP32 waveform and its sample rate. Use the instance from the same thread and CUDA stream that created it. Recreate the instance after an inference error. For long queues, consume results in small groups to bound GPU memory.
 

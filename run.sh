@@ -5,18 +5,32 @@ umask 077
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 base=$PWD
 fail() { printf 'SoopTTS: %s\n' "$*" >&2; exit 1; }
+unset PYTHONPATH PYTHONHOME PYTHONOPTIMIZE FIRERED02_PROBE FIRERED02_ONLY_ADDONS
+export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 HF_HUB_DISABLE_TELEMETRY=1
+cli_python=python3.12
+command -v "$cli_python" >/dev/null || cli_python=python3
 if [[ ${1:-} == "--help" || ${1:-} == "-h" ]]; then
-    echo "bash run.sh [--setup-only | --verify | --add-voice --help] or bash run.sh [--voice tetiana|mykyta|ID] [--text TEXT | --input FILE] [--mode live|batch]"
-    exec python3 -B quickstart.py --help
+    echo "bash run.sh [--setup-only | --verify | --add-voice --help | --list-languages] or bash run.sh [--language uk|en|...] [--voice tetiana|mykyta|ID] [--text TEXT | --input FILE] [--mode live|batch]"
+    exec "$cli_python" -B quickstart.py --help
 fi
+# Reject invalid requests before installing packages or fetching model files.
+case ${1:-} in
+    --setup-only|--verify|--add-voice) ;;
+    *)
+        for option in "$@"; do
+            case $option in
+                --list-languages|--help|-h) exec "$cli_python" -B quickstart.py "$@" ;;
+            esac
+        done
+        "$cli_python" -B -c 'from quickstart import build_parser; build_parser().parse_args()' "$@"
+        ;;
+esac
 [[ $(uname -sm) == "Linux x86_64" ]] || fail "This build requires Linux x86-64."
 for cmd in python3.12 git cc nvidia-smi flock; do
     command -v "$cmd" >/dev/null || fail "Missing $cmd. See the prerequisites in README.md."
 done
 nvidia-smi --query-gpu=name --format=csv,noheader | grep -Fx "NVIDIA GeForce RTX 3090" >/dev/null ||
     fail "This Exact build requires an NVIDIA GeForce RTX 3090."
-unset PYTHONPATH PYTHONHOME PYTHONOPTIMIZE FIRERED02_PROBE FIRERED02_ONLY_ADDONS
-export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 HF_HUB_DISABLE_TELEMETRY=1
 export TOKENIZERS_PARALLELISM=false
 export XDG_CACHE_HOME="$base/cache/xdg" PIP_CACHE_DIR="$base/cache/pip" HF_HOME="$base/cache/huggingface"
 export TRITON_CACHE_DIR="$base/cache/triton" CUDA_CACHE_PATH="$base/cache/cuda" TORCH_HOME="$base/cache/torch"

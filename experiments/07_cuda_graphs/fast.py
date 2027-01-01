@@ -191,11 +191,11 @@ class GraphBase:
                 self.pending = None
 
     @torch.inference_mode()
-    def speak(self, voice, text, *, steps=10, cfg=2., seed=1234):
+    def speak(self, voice, text, *, steps=10, cfg=2., seed=1234, language="Ukrainian"):
         if steps != 10 or cfg != 2. or torch.cuda.current_stream() != self.owner:
             raise ValueError("Graph preset requires 10 steps, CFG 2 and its original stream")
         with self._installed():
-            return self.model.speak(voice, text, steps=10, cfg=2., seed=seed)
+            return self.model.speak(voice, text, steps=10, cfg=2., seed=seed, language=language)
 
 
 def load_fast(voices=VOICES, mode="F"):

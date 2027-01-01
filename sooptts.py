@@ -10,8 +10,9 @@ os.environ.setdefault("OMP_NUM_THREADS", "4")
 os.environ.setdefault("MKL_NUM_THREADS", "4")
 sys.path[:0] = [str(ROOT / "runtime"), str(ROOT / "experiments/16_bandwidth")]
 from modes16 import load, main
+from soop_languages import SUPPORTED_LANGUAGES, resolve_language
 
-__all__ = ["load"]
+__all__ = ["load", "SUPPORTED_LANGUAGES", "resolve_language"]
 
 if __name__ == "__main__":
     os.umask(0o077)

@@ -30,8 +30,7 @@ class Lane:
         m,c=r.model,r.core
         d.original=c._backbone_one_step
         info,z,spk=m.profile(voice)
-        prompt=info["text"].rstrip()+" "
-        ids=m._tokenize_text(f"<|Ukrainian|><|sot|>{prompt}{text}<|eot|>")
+        ids=m.speech_tokens(info,text,sample[4] if len(sample)>4 else "Ukrainian")
         self.gen.manual_seed(1234 if len(sample)==3 else sample[3])
         words=c.backbone_llm.embed_tokens(ids)
         features=r.encoder(z)

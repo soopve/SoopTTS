@@ -7,6 +7,9 @@ from threading import Lock, get_ident
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from soop_languages import DEFAULT_LANGUAGE, add_arguments, resolve_language
 VOICES = ("voice_a", "voice_b")
 MODES = {"live": "Live", "batch": "Batch"}
 WIDTH = 6
@@ -21,7 +24,7 @@ def _load_live():
     return load_combined28()
 
 
-def _validate(voice, text, seed):
+def _validate(voice, text, seed, language=DEFAULT_LANGUAGE):
     if not isinstance(voice, str) or not re.fullmatch(r"[0-9A-Za-z_-]{1,64}", voice):
         raise ValueError("Некоректна назва голосу.")
     if voice not in VOICES:
@@ -32,7 +35,7 @@ def _validate(voice, text, seed):
         raise ValueError("Потрібен непорожній текст без службових токенів.")
     if type(seed) is not int or not 0 <= seed < 2**32:
         raise ValueError("Seed має бути цілим числом від 0 до 4294967295.")
-    return voice, text, seed
+    return voice, text, seed, resolve_language(language)
 
 
 class Synthesizer:
@@ -92,12 +95,12 @@ class Synthesizer:
             lane.result = lane.current = None
         return outputs
 
-    def speak(self, voice, text, seed=1234):
+    def speak(self, voice, text, seed=1234, *, language=DEFAULT_LANGUAGE):
         """Return (FP32 CUDA waveform, sample rate) for one complete utterance."""
-        return self.speak_many([(voice, text, seed)])[0]
+        return self.speak_many([(voice, text, seed, language)])[0]
 
     def speak_many(self, items):
-        """Input triples (voice, text, seed). Preserve duplicates and input order."""
+        """Ordered (voice, text, seed[, language]) jobs. Omitted languages use Ukrainian."""
         jobs = [_validate(*item) for item in items]
         torch = self._p.torch
         if self._failed or get_ident() != self._thread or torch.cuda.current_stream() != self._stream:
@@ -105,7 +108,7 @@ class Synthesizer:
         with torch.inference_mode():
             try:
                 if self.mode == "live":
-                    return [self.runner.speak(v, t, seed=s) for v, t, s in jobs]
+                    return [self.runner.speak(v, t, seed=s, language=lang) for v, t, s, lang in jobs]
                 output = []
                 for i in range(0, len(jobs), WIDTH):
                     output.extend(self._batch_group(jobs[i:i+WIDTH]))
@@ -122,8 +125,9 @@ def load(mode="live"):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description=f"SoopTTS Exact by Vasyl Sup · FireRedTTS3-Base · {MODES['live']} і {MODES['batch']}. Українське мовлення у WAV, 24 кГц.",
+        description=f"SoopTTS Exact by Vasyl Sup · FireRedTTS3-Base · {MODES['live']} / {MODES['batch']}. WAV, 24 kHz.",
         add_help=False)
+    add_arguments(parser)
     parser.add_argument("-h", "--help", action="help", help="Показати довідку.")
     parser.add_argument("--mode", choices=MODES, default="live",
                         help="live (типово) обробляє репліки по черзі, batch обробляє до шести незалежних реплік одночасно.")
@@ -142,7 +146,7 @@ def main(argv=None):
             t for t in args.input.read_text(encoding="utf-8-sig").splitlines() if t.strip()]
         if not lines:
             raise ValueError("У файлі немає реплік.")
-        jobs = [_validate(args.voice, t, args.seed) for t in lines]
+        jobs = [_validate(args.voice, t, args.seed, args.language) for t in lines]
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     dest = ROOT/"runs"/args.run
@@ -155,15 +159,15 @@ def main(argv=None):
     dest.mkdir(parents=True, exist_ok=False)
     assert synth.model_name == MODES[args.mode]
     meta = dict(edition="SoopTTS Exact", model=synth.model_name, mode=args.mode, seed=args.seed, voice=args.voice,
-                sample_rate=24000, cfg=2, steps=10, files=[])
+                language=args.language, sample_rate=24000, cfg=2, steps=10, files=[])
     size = WIDTH if args.mode == "batch" else 1
     for start in range(0, len(jobs), size):
         group = jobs[start:start+size]
         outputs = synth.speak_many(group)
-        for i, ((voice, text, _), (y, sr)) in enumerate(zip(group, outputs, strict=True), start+1):
+        for i, ((voice, text, _, lang), (y, sr)) in enumerate(zip(group, outputs, strict=True), start+1):
             path = dest/f"{i:04d}_{voice}.wav"
             audio(y, path)
-            meta["files"].append(dict(file=path.name, text=text, samples=y.numel(),
+            meta["files"].append(dict(file=path.name, text=text, language=lang, samples=y.numel(),
                                       fp32_sha256=digest(y), sha256=sha(path)))
             print(f"{path}  {y.numel()/sr:.2f} с", flush=True)
     write(dest/"manifest.json", meta)

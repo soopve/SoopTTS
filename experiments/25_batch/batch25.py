@@ -92,7 +92,8 @@ def isolated(lanes):
 def init_batch25(self):
     if not __debug__ or torch.cuda.get_device_capability()!=(8,6):
         raise RuntimeError("Use the tested GPU with assertions enabled")
-    self._known={(v,t,1234):tag for tag,v,t in TESTS}
+    from soop_languages import DEFAULT_LANGUAGE
+    self._known={(v,t,1234,DEFAULT_LANGUAGE):tag for tag,v,t in TESTS}
     assert len(self._known)==WIDTH
     self._lanes=[]
     model=install(build_x())

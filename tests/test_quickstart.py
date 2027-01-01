@@ -18,7 +18,7 @@ class QuickstartTests(unittest.TestCase):
         state = root / "runtime_inputs"
         profiles = root / "profiles"
         profiles.mkdir()
-        for path in (root / "sooptts.py", root / "tools/verify.py", root / "requirements.txt"):
+        for path in (root / "sooptts.py", root / "soop_languages.py", root / "tools/verify.py", root / "requirements.txt"):
             path.parent.mkdir(exist_ok=True)
             path.touch()
         self.enterContext(patch.multiple(app, ROOT=root, STATE=state, PROFILES=profiles,
@@ -32,6 +32,8 @@ class QuickstartTests(unittest.TestCase):
         self.fail = False
 
     def fake_run(self, script, *args):
+        if script == "sooptts.py":
+            self.assertEqual(args[args.index("--language") + 1], getattr(self, "target", "Ukrainian"))
         if "--preflight" in args:
             return
         self.calls.append(script)
@@ -75,6 +77,12 @@ class QuickstartTests(unittest.TestCase):
         self.fail = False
         self.launch("--text", "Привіт")
         self.assertEqual(self.calls, ["tools/prepare.py", "tools/verify.py", "tools/verify.py", "sooptts.py"])
+
+    def test_target_language_reaches_preflight_and_synthesis(self):
+        self.target = "Polish"
+        self.launch("--audio", str(self.audio), "--transcript", "Доброго ранку",
+                    "--text", "Привіт", "--language", "pl")
+        self.assertEqual(self.calls, ["tools/prepare.py", "tools/verify.py", "sooptts.py"])
 
 
 if __name__ == "__main__":

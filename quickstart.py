@@ -1,4 +1,4 @@
-"""Synthesize Ukrainian speech. Use bash run.sh --add-voice --help to add a voice."""
+"""Synthesize speech with SoopTTS. Use bash run.sh --add-voice --help to add a voice."""
 import argparse
 import hashlib
 import json
@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import uuid
+from soop_languages import add_arguments
 
 
 ROOT = Path(__file__).resolve().parent
@@ -62,7 +63,7 @@ def voice_inputs(args):
 
 
 def verification_key():
-    files = [CHECKS, ROOT / "sooptts.py", ROOT / "tools/verify.py", ROOT / "requirements.txt"]
+    files = [CHECKS, ROOT / "sooptts.py", ROOT / "soop_languages.py", ROOT / "tools/verify.py", ROOT / "requirements.txt"]
     files.extend(PROFILES / (name + ".json") for name in SLOTS)
     for pattern in ("*/*.py", "*/*.cu"):
         files.extend(sorted((ROOT / "experiments").glob(pattern)))
@@ -82,7 +83,7 @@ def launch(args, tmp):
         source = tmp / "request.txt"
         source.write_text(text, encoding="utf-8")
     command = ["sooptts.py", "--mode", args.mode, "--voice", args.voice,
-               "--input", source, "--run", args.run]
+               "--input", source, "--run", args.run, "--language", args.language]
     run(*command, "--preflight")
     if not CHECKS.is_file():
         audio, transcript = settings
@@ -108,16 +109,22 @@ def launch(args, tmp):
     print("WAV folder / Папка WAV", ROOT / "runs" / args.run)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def build_parser():
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    add_arguments(parser)
     parser.add_argument("--audio", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--transcript", help=argparse.SUPPRESS)
     parser.add_argument("--mode", choices=("live", "batch"), default="live")
     parser.add_argument("--voice", default="tetiana", help="tetiana (default), mykyta, or a new local profile ID.")
     source = parser.add_mutually_exclusive_group()
-    source.add_argument("--text", help="Ukrainian text to synthesize.")
+    source.add_argument("--text", help="Plain text in the selected language.")
     source.add_argument("--input", type=Path, help="UTF-8 file with one utterance per line.")
     parser.add_argument("--run", default="speech_" + uuid.uuid4().hex[:12], help="Fresh output folder name.")
+    return parser
+
+
+def main():
+    parser = build_parser()
     args = parser.parse_args()
     args.voice = {"tetiana": "voice_a", "mykyta": "voice_b"}.get(args.voice, args.voice)
     os.umask(0o077)
