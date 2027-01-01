@@ -1,6 +1,8 @@
-# SoopTTS Exact measurements
+# SoopTTS Exact measurements for v1.0.0
 
 [Back to the project](../README.md) · [Українською](../README.uk.md) · [Raw measurements](results.json)
+
+The published tables and [raw measurements](results.json) describe [v1.0.0](https://github.com/soopve/SoopTTS/tree/v1.0.0) with the original Mykyta profile. Version 1.1.0 uses the same model weights and a [new Mykyta profile](../THIRD_PARTY.md#voice-use). Its synthesized waveforms and durations can change. To test the version you have installed, see [Measure a local setup](#measure-a-local-setup).
 
 Run `python benchmarks/report.py` to recalculate the published figures. This uses only the Python standard library and does not run synthesis.
 
@@ -59,7 +61,7 @@ A CPU-only trial on a Ryzen 7 5700X tested FP32 and BF16 autocast on each of two
 
 A separate correctness check used 64 utterances totaling 290.72 s (6,977,280 samples per mode), including the six timed items. Each FP32 byte sequence and the complete PCM16 WAV file were compared to the corresponding full SDPA Base output. Both modes matched on 64/64. The WAV writer scales down only when the maximum absolute value exceeds 0.985. Comparing the raw FP32 bytes first catches differences that PCM conversion could mask.
 
-We also created a fresh Python environment on the same Ubuntu 24.04 host, downloaded the pinned dependencies and original model files, and repeated the 64-item comparison with both modes. The public distribution includes [two derived profiles](../THIRD_PARTY.md#voice-use) and [six shorter startup controls](../examples/profiles/checks.json). The source recordings, extended test corpus and outputs are excluded.
+We also created a fresh Python environment on the same Ubuntu 24.04 host, downloaded the pinned dependencies and original model files, and repeated the 64-item comparison with both modes. The current release includes [two derived profiles](../THIRD_PARTY.md#voice-use) and [six shorter startup controls](../examples/profiles/checks.json). The source recordings, extended test corpus and outputs are excluded.
 
 ## Measure a local setup
 
@@ -73,6 +75,6 @@ export CPATH="$headers/python3.12:$headers:$headers/x86_64-linux-gnu${CPATH:+:$C
 .venv/bin/python -B tools/benchmark.py batch
 ```
 
-The local benchmark measures two warm passes over the six startup controls (26.72 seconds of audio). These differ from the 38.24-second timing set. It checks the raw waveform hashes and reports elapsed time, throughput and peak PyTorch allocations. It does not recreate the private 64-item corpus, compare WAV files or sample driver memory. For driver measurements, monitor the process separately with `nvidia-smi --query-compute-apps=timestamp,pid,used_memory --format=csv -lms 100` and isolate synthesis from startup.
+The local benchmark measures two warm passes over the six startup controls in the installed version. These totaled 26.72 seconds in v1.0.0 and differ from the 38.24-second timing set. It checks the raw waveform hashes and reports elapsed time, throughput and peak PyTorch allocations. It does not recreate the private 64-item corpus, compare WAV files or sample driver memory. For driver measurements, monitor the process separately with `nvidia-smi --query-compute-apps=timestamp,pid,used_memory --format=csv -lms 100` and isolate synthesis from startup.
 
-The optional command `.venv/bin/python -B tools/benchmark.py original --voice-a /path/a.wav --voice-b /path/b.wav` requires the full Base files in `pretrained_models/` and the exact two source WAVs matching the SHA-256 values in the profile metadata. The normal verification and optimized benchmarks work without either recording.
+The optional command `.venv/bin/python -B tools/benchmark.py original --voice-a /path/a.wav --voice-b /path/b.wav` requires the full Base files in `pretrained_models/` and the exact two source WAVs matching the SHA-256 values in the profile metadata. For v1.1.0, `--voice-b` requires the processed Mykyta reference with both clicks removed. The normal verification and optimized benchmarks work without either recording.

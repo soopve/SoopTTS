@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: "Please cite this software for the inference optimizations and cite FireRedTTS3 separately for the underlying model."
 title: "SoopTTS Exact — Optimized inference for FireRedTTS3-Base"
 type: software
+version: "1.1.0"
 repository-code: "https://github.com/soopve/SoopTTS"
 authors:
   - family-names: "Sup"
@@ -10,6 +11,7 @@ authors:
 license: Apache-2.0
 keywords:
   - speech synthesis
+  - multilingual
   - Ukrainian
   - CUDA
   - inference

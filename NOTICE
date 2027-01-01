@@ -12,7 +12,10 @@ graph capture, prompt caching and multi-request scheduling.
 The GitHub source distribution includes two derived Ukrainian voice profiles
 and short reference texts from Yehor/opentts-uk, licensed under Apache-2.0.
 Tetiana (tetiana-001131) and Mykyta (mykyta-001550) were encoded with RedAE
-and CAM++. Original recordings are excluded.
+and CAM++. In version 1.1.0, two clicks before and after Mykyta's speech
+were replaced with quiet background audio from the same recording before
+re-encoding the profile. The speech and recording duration are unchanged.
+Source and processed recordings are excluded.
 https://huggingface.co/datasets/Yehor/opentts-uk
 
 The separate model bundle contains repacked FireRedTTS3-Base weights, split

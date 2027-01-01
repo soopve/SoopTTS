@@ -18,9 +18,9 @@
     "seed": 1234,
     "samples": 96000,
     "hashes": {
-      "latent": "69f1cdadb30f44d72186954a292dbcf6a661634a3d567b9e5b7847c9cf7e46bb",
-      "decoder": "6544610a49522614442b3e3a4ff41ab95c955b5a81d0c81e02652b8da80d28de",
-      "wave": "f756a740211fb7857cb1bf342b4c50d4102f94c94a76b2126f4487feaad8cdc3"
+      "latent": "734da07108bb13ffd0a7d0408c59776cba7acf06aa35c532ebd8d087d518ede0",
+      "decoder": "346989543cb9eda7c5f6de0bd9b75a6f4b9fb7e13f1d88ccf576bcd64b44a99f",
+      "wave": "27025d883b57429a45f3eeeb0d98a809029963e34f0805609c1550300e52f1b0"
     }
   },
   {
@@ -42,9 +42,9 @@
     "seed": 1234,
     "samples": 107520,
     "hashes": {
-      "latent": "ff967e638702dc0ab1d4aaf154d9d448dd81c6b4a7d5c6a1a5ed388affad00cc",
-      "decoder": "8f6f8659ae411cd039c4271216ec7d5b70ac095602ac5ab93c523d8167b754da",
-      "wave": "231990474cac3b71239bd0edd1c7c3015a9a5298aaa5d40461c5d6159c7149b1"
+      "latent": "823e61657e07bab29a5ce328d806e58f3a3f3cdf8a5c4a0851e6e0b4d5d12c52",
+      "decoder": "12ad2a9a9d07ff5c86ea98fb3731d2169bd6a0b750ce0c4b5dfc0aaed497de12",
+      "wave": "1136fffedbb0a2aac8c60e8384662605bd0a68a697fd742c3edcf6cf14ea9c43"
     }
   },
   {
@@ -66,9 +66,9 @@
     "seed": 1234,
     "samples": 96000,
     "hashes": {
-      "latent": "1d14353817a938297babc746083bf05b93fbd897f6a7f09fb5cbe753a4e9a716",
-      "decoder": "7c03a02e88f4b1c7826c124ceb7e9b3be302011ca84ee1046033f530c8ee4a7e",
-      "wave": "0efaf781284cc918e46e50e2907d099587e9f89cad6ba56686186e31632d95ac"
+      "latent": "455733e72a9e925449b0553557b5ff96bcfd019f62fa9282c2c304ecc1138f56",
+      "decoder": "961acd32becd8602054875fdae42ee12c041e64de75f6c751b1929c877761a54",
+      "wave": "07f451138084416cfd82485abb6d86832416a15cf5ed2a421374b65cd2f5069b"
     }
   }
 ]

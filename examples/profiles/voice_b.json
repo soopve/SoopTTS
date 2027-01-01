@@ -1,17 +1,17 @@
 {
   "signature": "fr3-sdpa-fp32-v1-dcf1bdcd1b8b25b382fa84c3e34eb82e3054a610",
-  "sha256": "65458ee0529e1fff88bd7367c3af181ee107eed0a8f51e6bbcacacb5bd5fa837",
+  "sha256": "e1fe8a9b97b807984e673f7a7aefa3ce2fd6eaf9d41c4a1c67362b09fd364431",
   "size": 41208,
   "device": "NVIDIA GeForce RTX 3090",
   "torch": "2.9.1+cu130",
   "payload": 40960,
   "voice": "voice_b",
   "id": "mykyta-001550",
-  "audio_sha256": "ed71b1e9d14e667b53d6e7bb4bf976b9037dbf19ef1af1a5669e437ef4fe7bd4",
+  "audio_sha256": "f252aafc9f2e60915717063b1ce445b5efc423d8780d17cc1c119d9bc7ffab7d",
   "text": "Мало коли йому вдавалося розпродати весь товар, що виніс на торг.",
   "padded_samples": 145920,
   "sr": 24000,
   "source": "https://huggingface.co/datasets/Yehor/opentts-uk",
   "license": "Apache-2.0",
-  "modification": "Encoded with RedAE and CAM++ for SoopTTS Exact. Original WAV excluded."
+  "modification": "Replaced two clicks outside speech with quiet segments from the same recording before encoding with RedAE and CAM++. All speech samples unchanged. Source WAV excluded."
 }

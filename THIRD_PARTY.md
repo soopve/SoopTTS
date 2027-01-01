@@ -26,7 +26,9 @@ The two profiles come from [Yehor/opentts-uk](https://huggingface.co/datasets/Ye
 | Tetiana (Тетяна) | `tetiana-001131` | [voice_a](examples/profiles/voice_a.json) |
 | Mykyta (Микита) | `mykyta-001550` | [voice_b](examples/profiles/voice_b.json) |
 
-Each source excerpt was converted into reusable RedAE acoustic features and a CAM++ speaker representation. The adjacent JSON includes its short transcript, source ID, attribution and hashes. The profiles retain speaker characteristics and their acoustic features can be decoded into speech. Treat them as voice data. The original WAVs and generated speech are excluded. The [six verification cases](examples/profiles/checks.json) contain Ukrainian prompts and waveform hashes from the full SDPA reference.
+In v1.1.0, two clicks in `mykyta-001550` were replaced with quiet background audio from the same six-second recording. Only the intervals from 0.009333 to 0.097688 s and from 5.889583 to 5.970375 s were edited. The speech samples, duration and transcript are unchanged. RedAE acoustic features and the CAM++ speaker embedding were recomputed from the cleaned WAV. The `audio_sha256` field in [voice_b.json](examples/profiles/voice_b.json) identifies that WAV. Tetiana's profile is unchanged.
+
+Each source excerpt was converted into reusable RedAE acoustic features and a CAM++ speaker representation. The adjacent JSON includes its short transcript, source ID, attribution and hashes. The profiles retain speaker characteristics and their acoustic features can be decoded into speech. Treat them as voice data. The original WAVs, the cleaned WAV and generated speech are excluded. The [six verification cases](examples/profiles/checks.json) contain Ukrainian prompts and waveform hashes from the full SDPA reference.
 
 ## Redistribution
 

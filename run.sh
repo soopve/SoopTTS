@@ -2,6 +2,7 @@
 # SoopTTS Exact. Linux x86-64, Python 3.12, NVIDIA RTX 3090.
 set -euo pipefail
 umask 077
+caller=$PWD
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 base=$PWD
 fail() { printf 'SoopTTS: %s\n' "$*" >&2; exit 1; }
@@ -9,7 +10,13 @@ unset PYTHONPATH PYTHONHOME PYTHONOPTIMIZE FIRERED02_PROBE FIRERED02_ONLY_ADDONS
 export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 HF_HUB_DISABLE_TELEMETRY=1
 cli_python=python3.12
 command -v "$cli_python" >/dev/null || cli_python=python3
+if [[ ${1:-} == "--update" ]]; then
+    shift
+    # --target is relative to the caller, even when run.sh lives elsewhere.
+    exec "$cli_python" -I -B tools/update.py --caller "$caller" "$@"
+fi
 if [[ ${1:-} == "--help" || ${1:-} == "-h" ]]; then
+    echo "bash run.sh --update [--check | --target OLD_FOLDER]  (ZIP installs)"
     echo "bash run.sh [--setup-only | --verify | --add-voice --help | --list-languages] or bash run.sh [--language uk|en|...] [--voice tetiana|mykyta|ID] [--text TEXT | --input FILE] [--mode live|batch]"
     exec "$cli_python" -B quickstart.py --help
 fi
@@ -29,8 +36,13 @@ esac
 for cmd in python3.12 git cc nvidia-smi flock; do
     command -v "$cmd" >/dev/null || fail "Missing $cmd. See the prerequisites in README.md."
 done
-nvidia-smi --query-gpu=name --format=csv,noheader | grep -Fx "NVIDIA GeForce RTX 3090" >/dev/null ||
-    fail "This Exact build requires an NVIDIA GeForce RTX 3090."
+if gpu_names=$(nvidia-smi --query-gpu=name --format=csv,noheader); then
+    grep -Fx "NVIDIA GeForce RTX 3090" <<< "$gpu_names" >/dev/null ||
+        fail "This Exact build requires an NVIDIA GeForce RTX 3090."
+else
+    gpu_names=""
+    echo "nvidia-smi unavailable. Checking the selected RTX 3090 through PyTorch CUDA." >&2
+fi
 export TOKENIZERS_PARALLELISM=false
 export XDG_CACHE_HOME="$base/cache/xdg" PIP_CACHE_DIR="$base/cache/pip" HF_HOME="$base/cache/huggingface"
 export TRITON_CACHE_DIR="$base/cache/triton" CUDA_CACHE_PATH="$base/cache/cuda" TORCH_HOME="$base/cache/torch"
@@ -80,8 +92,11 @@ if [[ ! -f .venv/soop.ready || $(cat .venv/soop.ready) != "$marker" ]]; then
     "${install[@]}" --index-url https://download.pytorch.org/whl/cu130 torch==2.9.1+cu130 torchaudio==2.9.1+cu130
     "${install[@]}" -r requirements.txt
     "$py" -m pip check
+    "$py" -c 'import torch, torchaudio, triton, transformers, soundfile'
+fi
+if [[ -z "$gpu_names" || ! -f .venv/soop.ready || $(cat .venv/soop.ready) != "$marker" ]]; then
     "$py" - <<'PY'
-import torch, torchaudio, triton, transformers, soundfile
+import torch
 if torch.__version__ != "2.9.1+cu130" or not torch.cuda.is_available() or torch.cuda.get_device_name() != "NVIDIA GeForce RTX 3090":
     raise SystemExit("Select the RTX 3090 and a compatible CUDA 13 driver.")
 PY

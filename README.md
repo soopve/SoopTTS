@@ -1,4 +1,4 @@
-# SoopTTS Exact
+# SoopTTS Exact 1.1.0
 
 **English** · **[Українською](README.uk.md)**
 
@@ -6,7 +6,14 @@
 
 **Vasyl Sup** ([@soopve](https://github.com/soopve)) · [Model weights · 6.79 GiB](https://huggingface.co/SoopVE/SoopTTS-Exact) · [Measurements](benchmarks/README.md) · [Attribution](THIRD_PARTY.md)
 
-**SoopTTS Exact is my faster, smaller version of [FireRedTTS3-Base](https://github.com/FireRedTeam/FireRedTTS3).** I rebuilt the model from FireRedTeam’s original weights and optimized it for the NVIDIA GeForce RTX 3090 without retraining. This development branch exposes the 24 language and 21 Chinese dialect tags of Base. Ukrainian remains the default.
+**SoopTTS Exact is my faster, smaller version of [FireRedTTS3-Base](https://github.com/FireRedTeam/FireRedTTS3).** I rebuilt the model from FireRedTeam’s original weights and optimized it for the NVIDIA GeForce RTX 3090 without retraining. Live and Batch support all **24 language tags and 21 Chinese dialect tags** from Base. Ukrainian remains the default.
+
+**[Release v1.1.0](https://github.com/soopve/SoopTTS/releases/tag/v1.1.0)** · [SoopTTS-Exact-v1.1.0.zip](https://github.com/soopve/SoopTTS/releases/download/v1.1.0/SoopTTS-Exact-v1.1.0.zip) · [ZIP updates](UPDATE.md)
+
+- **ZIP v1.1.0 and later** — run `bash run.sh --update` in your installation directory.
+- **ZIP v1.0.0** has no updater. Extract v1.1.0 alongside your old installation. From the new directory containing `run.sh`, run `bash run.sh --update --target ../old-dir` once, replacing `../old-dir` with the path to the old installation.
+
+## Performance measured with v1.0.0
 
 ✅ **Bit-for-bit identical audio to FireRedTTS3-Base on all 64 Ukrainian test utterances.** I compared Live and Batch with the full model running PyTorch SDPA. Both modes matched every FP32 sample and every byte of the exported PCM16 WAV files. [How I verified this](#what-exact-means)
 
@@ -25,9 +32,11 @@ The second row includes driver and library overhead. I sampled it every 100 ms w
 
 **Tetiana and Mykyta are ready to use.** The [example profiles](examples/profiles/) include encoded features and transcripts from [Yehor/opentts-uk](https://huggingface.co/datasets/Yehor/opentts-uk). The original WAV recordings are excluded. You only need to supply text.
 
+**New in v1.1.0.** I replaced the clicks before and after Mykyta’s speech with quiet sound from the same recording, preserving every speech sample and the six-second duration. I then regenerated his [RedAE features and CAM++ speaker embedding](THIRD_PARTY.md#voice-use). Keep using `--voice mykyta` or `voice_b` in Python. His intonation and timing can differ from v1.0.0. Tetiana’s profile is unchanged.
+
 Use Linux x86-64, an **NVIDIA GeForce RTX 3090** (24 GiB), a driver compatible with CUDA 13.0, Python 3.12, Git, a C compiler, `nvidia-smi` and `flock`. Allow about 50 GiB of free disk space for setup from source. If Python development headers are missing, the launcher tries to unpack them locally using APT. The optimized loader checks for at least 7 GiB of free VRAM.
 
-For multilingual synthesis, extract `SoopTTS-multilingual-preview.zip` into a separate folder. Open a terminal in the extracted `SoopTTS` directory containing `run.sh` or use this checkout. The [v1.0.0 archive](https://github.com/soopve/SoopTTS/releases/download/v1.0.0/SoopTTS-Exact-v1.0.0.zip) supports Ukrainian only. Run
+Extract the v1.1.0 ZIP into a new directory. Open a terminal in the directory containing `run.sh` and run the following command.
 
 ```bash
 bash run.sh
@@ -45,7 +54,7 @@ bash run.sh --mode batch --voice mykyta --input examples/uk.txt
 
 ### Select a language
 
-Both Live and Batch reproduced 48 additional full FireRedTTS3-Base (PyTorch SDPA) test cases on an RTX 3090, byte for byte in FP32 and PCM16 WAV. The set covered 24 languages, 21 Chinese dialects, the English sentence with a Ukrainian tag, and two utterances with an additional profile. All dialects used the same Chinese text. This check measures parity with Base. Accent and naturalness require separate evaluation.
+In v1.1.0, Live and Batch each reproduced **109 of 109** full FireRedTTS3-Base (PyTorch SDPA) cases on an RTX 3090, byte for byte in FP32 and PCM16 WAV. The set included 64 Ukrainian utterances from Tetiana and the updated Mykyta, plus 45 examples from Tetiana covering 24 languages and 21 Chinese dialects. Mykyta’s references were regenerated from the cleaned recording. The dialect tests shared a single Chinese sentence. This measures parity with Base. Accent and naturalness require separate evaluation.
 
 ```bash
 bash run.sh --list-languages
@@ -59,6 +68,8 @@ The CLI applies one target language to every line. Use a listed code or a FireRe
 On the first run, the launcher creates `.venv/`, installs dependencies and prepares the model. Before synthesis it checks six reference signals in each mode. Successful verification is cached. Run `bash run.sh --verify` to repeat the checks. The terminal prints the paths to the **24 kHz WAVs** under `runs/`. The manifest also contains your input text.
 
 ## Model installation
+
+**SoopTTS Exact 1.1.0 uses the same model weights as 1.0.0.** The new Mykyta profile ships with the code. You can reuse installed weights when updating.
 
 **Automatic download.** On first use, `bash run.sh` retrieves the root `config.json` for SoopTTS Exact 1.0.0 and 15 model files from [Hugging Face](https://huggingface.co/SoopVE/SoopTTS-Exact). The bundle includes the voice encoder and totals **6.79 GiB**. Before installing, the launcher checks the version, bundle parameters, configuration SHA-256 and [file checksums](tools/assets.json). Run `bash run.sh --setup-only` to install without speaking.
 
@@ -95,9 +106,9 @@ bash run.sh --mode batch --voice reader --input examples/uk.txt
 
 A temporary worker keeps RedAE transformer weights in host RAM, transfers one layer at a time to the GPU and computes the speaker embedding with CAM++. It saves the profile, exits and releases its VRAM. Subsequent synthesis uses the profile directly. Repeating the command with the same ID, recording and transcript reuses it. Use a new ID for different inputs. Keep personal recordings, profiles, transcripts and output files private.
 
-On the six-second references the worker used up to **478 MiB** of sampled process VRAM, including a peak of **132 MiB** in PyTorch allocations. Allow extra memory if the synthesizer is resident. Longer inputs may need more. CPU-only encoding failed bitwise verification and is excluded from Exact.
+In v1.0.0 tests with six-second references the worker used up to **478 MiB** of sampled process VRAM, including a peak of **132 MiB** in PyTorch allocations. Allow extra memory if the synthesizer is resident. Longer inputs may need more. CPU-only encoding failed bitwise verification and is excluded from Exact.
 
-## Results on one RTX 3090
+## Results on one RTX 3090 with v1.0.0
 
 I timed six utterances across two voices, totaling **38.24 seconds of speech** per pass. The times below are averages of two warm passes. I checked bitwise identity separately across 64 utterances.
 
@@ -120,7 +131,7 @@ I generated the same 64 utterances with the full **FireRedTTS3-Base**, Live and 
 1. **Before export**, I compared the raw bytes of all **6,977,280 FP32 audio samples** per mode (290.72 seconds at 24 kHz). Every bit matched Base.
 2. **After export**, I compared each complete PCM16 WAV file with its Base counterpart. All **64 files** matched byte for byte in each mode.
 
-These [results](benchmarks/results.json) cover the tested RTX 3090 setup and inputs. They do not establish bitwise identity on other hardware or with other attention implementations.
+These [results](benchmarks/results.json) cover the tested RTX 3090 setup and inputs. They do not establish bitwise identity on other hardware or with other attention implementations. Exact compares engines using identical inputs. The updated Mykyta profile changes the input, so its v1.1.0 output can differ from the v1.0.0 recordings.
 
 > [!TIP]
 > Run `bash run.sh --verify` to check both modes against the [six bundled Base waveform hashes](examples/profiles/checks.json). The full [64-utterance test](benchmarks/README.md#what-was-verified) uses a separate corpus.
